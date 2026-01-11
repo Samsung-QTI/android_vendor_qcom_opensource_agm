@@ -23,6 +23,12 @@ ifeq ($(TARGET_HAS_QTI_OPTIMIZATIONS), true)
 LOCAL_CFLAGS       += -DQTI_OPTIMIZED
 endif
 
+ifeq ($(filter $(PRODUCT_NAME_LX), P86801AA1 P86803AA1 P86801GA1 P86802AA1 P86802CA1 P86801JA1 P86801KA1 P86803DA1 P86803EA1), $(PRODUCT_NAME_LX))
+LOCAL_CFLAGS        += -DW11_AUDIO_PARAM
+else ifeq ($(PRODUCT_NAME_LX), P86801EA1)
+LOCAL_CFLAGS        += -DW11_AUDIO_PARAM_NA
+endif
+
 LOCAL_C_INCLUDES    := $(LOCAL_PATH)/inc/public
 LOCAL_C_INCLUDES    += $(LOCAL_PATH)/inc/private
 
@@ -54,7 +60,8 @@ LOCAL_SHARED_LIBRARIES := \
     liblog \
     liblx-osal \
     libaudioroute \
-    libats
+    libats \
+    libcutils
 
 #if android version is R, use qtitinyalsa lib otherwise use upstream ones
 #This assumes we would be using AR code only for Android R and subsequent versions.

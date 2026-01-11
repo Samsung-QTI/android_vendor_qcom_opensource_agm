@@ -74,6 +74,7 @@
 #include <agm/graph_module.h>
 #include <agm/metadata.h>
 #include <agm/utils.h>
+#include <cutils/properties.h>
 
 #ifdef DYNAMIC_LOG_ENABLED
 #include <log_xml_parser.h>
@@ -316,6 +317,128 @@ done:
     return ret;
 }
 
+#ifdef W11_AUDIO_PARAM
+static char *GetSalesCodeForAcdb_W11()
+{
+    char carriers[PROPERTY_VALUE_MAX];
+    int sale_idx = 0, gap_idx = 0;
+
+    char *salescode_list[] = {
+         /*sales_code for sea*/
+         "MYM","TEL","THL","XEV","XME","XNZ","XSA","XTC","XSP","XID",
+         "gap",
+         /*sales_code for chc*/
+         "CHC","CHN",
+         "gap",
+         /*sales_code for swa*/
+         "BKD","INU","INS","NPL","SLK","NPB","BNG",
+         "gap",
+         /*sales_code for koo*/
+         "KOO","OKK","OKC","OKD","OSC","OSD","OUC","OUD",
+         "gap",
+         /*sales_code for mea*/
+         "ACR","AFR","BTC","DKR","ECT","EGY","FWD","ILP","KSA","LYS","MID","MWD","PAK","TUN","XFA","XFE","ILO","XSG","XFV","MEC","AFA","MEA",
+         "gap",
+         /*sales_code for la*/
+         "ARO","BVO","CHO","COO","GTO","PEO","TPA","UPO","UYO","ZBR","MXO","ZTO",
+         "gap",
+         /*sales_code for eur*/
+         "CPW","EUA","EUB","EUC","EUE","EUX","EUY","TUR","CAU","SEK","SER","SKZ","XAC","XAR",
+         "gap",
+         /*sales_code for bri*/
+         "BRI","TGY",
+         "gap",
+     };
+
+    char** param_pathes[] = { "audio_param_sea",
+                              "audio_param_chc",
+                              "audio_param_swa",
+                              "audio_param_koo",
+                              "audio_param_mea",
+                              "audio_param_la",
+                              "audio_param_eur",
+                              "audio_param_bri",
+                              "audio_param",};
+
+    property_get("ro.csc.sales_code", carriers, "");
+    AGM_LOGI("W11 current sales code: %s\n", carriers);
+
+    for(sale_idx = 0; sale_idx < sizeof(salescode_list)/sizeof(char *); sale_idx++)
+    {
+        if(!strncmp(salescode_list[sale_idx], carriers, 3))
+        {
+            break;
+        }
+        if(!strncmp(salescode_list[sale_idx], "gap", 3))
+        {
+            gap_idx++;
+        }
+    }
+
+    return param_pathes[gap_idx];
+}
+#elif W11_AUDIO_PARAM_NA
+static char *GetSalesCodeForAcdb_W11_NA()
+{
+    char carriers[PROPERTY_VALUE_MAX];
+    int param_num = 0;
+
+    char *param_pathes[] = {"audio_param",
+                            "audio_param_att",
+                            "audio_param_vzw",
+                            "audio_param_tmo",
+                            "audio_param_canada",
+                            "audio_param_other",};
+
+    property_get("ro.csc.sales_code", carriers, "");
+    AGM_LOGI("W11 current sales code: %s\n", carriers);
+
+    if (!strncmp("ATT", carriers, 3))
+        param_num = 1;
+    else if (!strncmp("APP", carriers, 3))
+        param_num = 1;
+    else if (!strncmp("AIO", carriers, 3))
+        param_num = 1;
+    else if (!strncmp("DSA", carriers, 3))
+        param_num = 1;
+    else if (!strncmp("VZW", carriers, 3))
+        param_num = 2;
+    else if (!strncmp("VPP", carriers, 3))
+        param_num = 2;
+    else if (!strncmp("CCT", carriers, 3))
+        param_num = 2;
+    else if (!strncmp("CHA", carriers, 3))
+        param_num = 2;
+    else if (!strncmp("XAU", carriers, 3))
+        param_num = 3;
+    else if (!strncmp("TMB", carriers, 3))
+        param_num = 3;
+    else if (!strncmp("TMK", carriers, 3))
+        param_num = 3;
+    else if (!strncmp("ASR", carriers, 3))
+        param_num = 3;
+    else if (!strncmp("BST", carriers, 3))
+        param_num = 3;
+    else if (!strncmp("SPR", carriers, 3))
+        param_num = 3;
+    else if (!strncmp("DSH", carriers, 3))
+        param_num = 3;
+    else if (!strncmp("USC", carriers, 3))
+        param_num = 3;
+    else if (!strncmp("CANADA", carriers, 6))
+        param_num = 4;
+    else if (!strncmp("TFN", carriers, 3))
+        param_num = 5;
+    else if (!strncmp("XAC", carriers, 3))
+        param_num = 5;
+    else if (!strncmp("XAA", carriers, 3))
+        param_num = 5;
+    else if (!strncmp("XAR", carriers, 3))
+        param_num = 5;
+
+    return param_pathes[param_num];
+}
+#else
 static int get_soc_id() {
     FILE *fd;
     char strData[32];
@@ -336,6 +459,7 @@ static int get_soc_id() {
     fclose(fd);
     return soc_id;
 }
+#endif
 
 int graph_init()
 {
@@ -355,11 +479,18 @@ int graph_init()
 
     snd_card_found = get_file_path_extn(file_path_extn);
     if (snd_card_found) {
+#ifdef W11_AUDIO_PARAM
+        snprintf(acdb_path, ACDB_PATH_MAX_LENGTH, "%s%s", ACDB_PATH, GetSalesCodeForAcdb_W11());
+#elif W11_AUDIO_PARAM_NA
+        snprintf(acdb_path, ACDB_PATH_MAX_LENGTH, "%s%s", ACDB_PATH, GetSalesCodeForAcdb_W11_NA());
+#else
         if (get_soc_id() == ARRAX_SOC_ID) {
             snprintf(acdb_path, ACDB_PATH_MAX_LENGTH, "%s%s%s", ACDB_PATH, file_path_extn, ARRAX_FILE_PATH_EXTN);
         } else {
             snprintf(acdb_path, ACDB_PATH_MAX_LENGTH, "%s%s", ACDB_PATH, file_path_extn);
         }
+#endif
+
     } else {
         ret = -ENOENT;
         goto err;
