@@ -1,0 +1,183 @@
+// Soong replacement for test/Androidmk.
+// LOCAL_MODULE_TAGS := optional has no direct Soong equivalent.
+// The legacy Make logic used libqti-tinyalsa/libqti-tinycompress for Android R.
+// This blueprint defaults to upstream libtinyalsa/libtinycompress.
+
+cc_library_shared {
+    name: "libagmmixer",
+    owner: "qti",
+    vendor: true,
+
+    cflags: [
+        "-Wno-unused-parameter",
+        "-Wno-unused-result",
+    ],
+
+    srcs: ["agmmixer.c"],
+
+    header_libs: [
+        "libagm_headers",
+        "libacdb_headers",
+    ],
+
+    shared_libs: [
+        "libtinyalsa",
+        "libexpat",
+    ],
+}
+
+cc_binary {
+    name: "agmplay",
+    owner: "qti",
+    vendor: true,
+
+    cflags: [
+        "-Wno-unused-parameter",
+        "-Wno-unused-result",
+        "-DBACKEND_CONF_FILE=\"/vendor/etc/backend_conf.xml\"",
+    ],
+
+    srcs: ["agmplay.c"],
+
+    header_libs: [
+        "libagm_headers",
+        "libacdb_headers",
+    ],
+
+    shared_libs: [
+        "libtinyalsa",
+        "libagmmixer",
+    ],
+}
+
+cc_binary {
+    name: "agmcap",
+    owner: "qti",
+    vendor: true,
+
+    cflags: [
+        "-Wno-unused-parameter",
+        "-Wno-unused-result",
+        "-DBACKEND_CONF_FILE=\"/vendor/etc/backend_conf.xml\"",
+    ],
+
+    srcs: ["agmcap.c"],
+
+    header_libs: [
+        "libagm_headers",
+        "libacdb_headers",
+    ],
+
+    shared_libs: [
+        "libtinyalsa",
+        "libagmmixer",
+    ],
+}
+
+cc_binary {
+    name: "agmhostless",
+    owner: "qti",
+    vendor: true,
+
+    cflags: [
+        "-Wno-unused-parameter",
+        "-Wno-unused-result",
+        "-DBACKEND_CONF_FILE=\"/vendor/etc/backend_conf.xml\"",
+    ],
+
+    srcs: ["agmhostless.c"],
+
+    header_libs: [
+        "libagm_headers",
+        "libacdb_headers",
+    ],
+
+    shared_libs: [
+        "libtinyalsa",
+        "libagmmixer",
+    ],
+}
+
+cc_binary {
+    name: "agmcompressplay",
+    owner: "qti",
+    vendor: true,
+
+    cflags: [
+        "-Wno-unused-parameter",
+        "-Wno-unused-result",
+        "-DBACKEND_CONF_FILE=\"/vendor/etc/backend_conf.xml\"",
+    ],
+
+    srcs: ["agmcompressplay.c"],
+
+    include_dirs: [
+        "external/tinycompress/include",
+    ],
+
+    header_libs: [
+        "generated_kernel_headers",
+        "libagm_headers",
+        "libacdb_headers",
+    ],
+
+    shared_libs: [
+        "libtinyalsa",
+        "libtinycompress",
+        "libagmmixer",
+    ],
+}
+
+cc_binary {
+    name: "agmcompresscap",
+    owner: "qti",
+    vendor: true,
+
+    cflags: [
+        "-Wno-unused-parameter",
+        "-Wno-unused-result",
+        "-DBACKEND_CONF_FILE=\"/vendor/etc/backend_conf.xml\"",
+    ],
+
+    srcs: ["agmcompresscap.c"],
+
+    include_dirs: [
+        "external/tinycompress/include",
+    ],
+
+    header_libs: [
+        "generated_kernel_headers",
+        "libagm_headers",
+        "libacdb_headers",
+    ],
+
+    shared_libs: [
+        "libtinyalsa",
+        "libtinycompress",
+        "libagmmixer",
+    ],
+}
+
+cc_binary {
+    name: "agmvoiceui",
+    owner: "qti",
+    vendor: true,
+
+    cflags: [
+        "-Wno-unused-parameter",
+        "-Wno-unused-result",
+        "-DBACKEND_CONF_FILE=\"/vendor/etc/backend_conf.xml\"",
+    ],
+
+    srcs: ["agm_voiceui.c"],
+
+    header_libs: [
+        "libagm_headers",
+        "libacdb_headers",
+    ],
+
+    shared_libs: [
+        "libtinyalsa",
+        "libagmmixer",
+    ],
+}
