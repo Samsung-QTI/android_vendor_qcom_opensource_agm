@@ -34,12 +34,13 @@
 #define ANDROID_SYSTEM_AGMIPC_V1_0_AGM_H
 
 #include <vendor/qti/hardware/AGMIPC/1.0/IAGM.h>
+#include <vendor/qti/hardware/AGMIPC/1.0/IAGMCallback.h>
+#include <AGMCallback.h>
 #include <hidl/MQDescriptor.h>
 #include <hidl/Status.h>
 #include <vector>
 #include <cutils/list.h>
 #include <agm/agm_api.h>
-#include "AGMCallback.h"
 
 namespace vendor {
 namespace qti {
@@ -56,6 +57,7 @@ using ::android::hardware::Return;
 using ::android::hardware::Void;
 using ::android::hardware::hidl_handle;
 using ::android::sp;
+using IAGMCallback = ::vendor::qti::hardware::AGMIPC::V1_0::IAGMCallback;
 
 class SrvrClbk
 {
